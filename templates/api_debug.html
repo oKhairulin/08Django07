@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Debug</title>
+</head>
+<body>
+    <h1>🔧 Debug API Access</h1>
+    
+    <h2>Проверка URLs:</h2>
+    <ul>
+        <li><a href="/api/employees/" target="_blank">/api/employees/</a></li>
+        <li><a href="/api/token/" target="_blank">/api/token/</a></li>
+        <li><a href="/admin/" target="_blank">/admin/</a></li>
+    </ul>
+    
+    <h2>Быстрая аутентификация:</h2>
+    <button onclick="login()">Войти через админку</button>
+    
+    <script>
+        function login() {
+            window.open('/admin/login/?next=/api/employees/', '_blank');
+        }
+    </script>
+</body>
+</html>

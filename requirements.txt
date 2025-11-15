@@ -1,0 +1,67 @@
+
+
+asgiref==3.10.0
+
+black==25.9.0
+
+click==8.3.0
+
+colorama==0.4.6
+
+Django==5.2.8
+
+mypy_extensions==1.1.0
+
+packaging==25.0
+
+pathspec==0.12.1
+
+platformdirs==4.5.0
+
+pytokens==0.3.0
+
+sqlparse==0.5.3
+
+tzdata==2025.2
+
+djangorestframework==3.15.2
+
+djangorestframework-simplejwt==5.3.1
+
+django-cors-headers==4.4.0
+
+django-ckeditor==6.7.1
+
+black
+
+isort
+
+Pillow==12.0.0
+
+django-filter==23.5
+
+django-rest-framework-simplejwt==5.3.1
+
+drf-yasg==1.21.7
+
+gunicorn==21.2.0
+
+psycopg2-binary==2.9.9
+
+pip install asgiref==3.10.0 black==25.9.0 click==8.3.0 colorama==0.4.6 Django==5.2.8 isort==7.0.0 mypy_extensions==1.1.0 packaging==25.0 pathspec==0.12.1 platformdirs==4.5.0 pytokens==0.3.0 sqlparse==0.5.3 tzdata==2025.2 django-ckeditor==6.7.0 pillow==12.0.0 flake8
+pip install asgiref black click colorama Django isort mypy_extensions packaging pathspec platformdirs pytokens sqlparse tzdata django-ckeditor pillow flake8 djangorestframework djangorestframework-simplejwt django-cors-headers django-cors-headers
+
+pip install djangorestframework djangorestframework-simplejwt django-cors-headers django-filter Pillow
+pip install drf-yasg gunicorn gunicorn psycopg2-binary
+pip install requests
+python -m venv venv 
+
+"""Для входа в приложение
+http://127.0.0.1:8000/
+http://127.0.0.1:8000/admin/
+http://127.0.0.1:8000/employees/
+
+лог
+123
+прл
+123"""

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            line-height: 1.6;
+        }
+        .section { 
+            margin: 20px 0; 
+            padding: 15px; 
+            border: 1px solid #ddd; 
+            border-radius: 5px; 
+            background: #f9f9f9;
+        }
+        button { 
+            padding: 10px 15px; 
+            margin: 5px; 
+            cursor: pointer; 
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 3px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        input { 
+            padding: 8px; 
+            margin: 5px; 
+            border: 1px solid #ccc;
+            border-radius: 3px;
+        }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .result { 
+            margin: 10px 0; 
+            padding: 10px; 
+            background: white; 
+            border-radius: 3px;
+            border: 1px solid #ddd;
+        }
+        .token-info {
+            background: #e7f3ff;
+            padding: 10px;
+            border-radius: 3px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .pagination {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f0f8ff;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .employee-card {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 3px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Тестирование Django REST Framework API</h1>
+    <p>Эта страница позволяет протестировать все эндпоинты API сотрудников</p>
+    
+    <div class="section">
+        <h2>🔑 1. Получить JWT токен</h2>
+        <p><strong>Введите данные администратора:</strong></p>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="getToken()">Получить токен</button>
+        <div id="token-result" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>🚀 2. Тестирование API эндпоинтов</h2>
+        <p><strong>Доступные эндпоинты:</strong></p>
+        <button onclick="getEmployees()">📋 Получить список сотрудников</button>
+        <button onclick="getCurrentUser()">👤 Получить текущего пользователя</button>
+        <button onclick="testAllEndpoints()">🔍 Протестировать все эндпоинты</button>
+        <div id="api-result" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h2>🔍 3. Тестирование фильтрации</h2>
+        <p><strong>Параметры фильтрации:</strong></p>
+        
+        <div style="margin: 10px 0;">
+            <input type="text" id="filter-position" placeholder="(developer/tester/manager)">
+            <button onclick="testFilter('position')">Фильтр по должности</button>
+        </div>
+        
+        <div style="margin: 10px 0;">
+            <input type="number" id="filter-min-exp" placeholder="Мин. стаж (дни)">
+            <button onclick="testFilter('min_experience')">Фильтр по стажу</button>
+        </div>
+        
+        <div style="margin: 10px 0;">
+            <input type="text" id="filter-search" placeholder="Поиск (Имя или Фамилия)">
+            <button onclick="testFilter('search')">Поиск</button>
+        </div>
+        
+        <div style="margin: 10px 0;">
+            <input type="text" id="filter-skills" placeholder="ID навыков (1,2,3)">
+            <button onclick="testFilter('skills')">Фильтр по навыкам</button>
+        </div>
+        
+        <button onclick="testAllFilters()">🧪 Протестировать все фильтры</button>
+    </div>
+
+    <div class="section">
+        <h2>🌐 4. Доступ ко всем API эндпоинтам</h2>
+        <p><strong>Быстрые ссылки:</strong></p>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button onclick="window.open('/api/employees/', '_blank')">📋 Список сотрудников</button>
+            <button onclick="window.open('/api/employees/create/', '_blank')">➕ Создать сотрудника</button>
+            <button onclick="window.open('/api/user/current/', '_blank')">👤 Текущий пользователь</button>
+            <button onclick="window.open('/api/employees/move-workplace/', '_blank')">🔄 Переместить</button>
+            <button onclick="window.open('/api/token/', '_blank')">🔑 Получить токен</button>
+            <button onclick="showAllEndpoints()">📊 Показать все эндпоинты</button>
+        </div>
+    </div>
+
+    <script>
+        let accessToken = '';
+
+        async function getToken() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Загрузка
+            document.getElementById('token-result').innerHTML = '<p>⏳ Получаем токен...</p>';
+
+            try {
+                const response = await fetch('/api/token/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    accessToken = data.access;
+                    document.getElementById('token-result').innerHTML = 
+                        '<p class="success">✅ Токен получен успешно!</p>' +
+                        '<div class="token-info">' +
+                        '<p><strong>Access Token (первые 50 символов):</strong><br>' + 
+                        data.access.substring(0, 50) + '...</p>' +
+                        '<p><strong>Токен будет использоваться для всех API запросов</strong></p>' +
+                        '</div>';
+                } else {
+                    document.getElementById('token-result').innerHTML = 
+                        '<p class="error">❌ Ошибка аутентификации: ' + 
+                        (data.detail || 'Неверный логин или пароль') + '</p>' +
+                        '<p><em>Подсказка: Используйте данные администратора из Django</em></p>';
+                }
+            } catch (error) {
+                document.getElementById('token-result').innerHTML = 
+                    '<p class="error">❌ Ошибка сети: ' + error + '</p>' +
+                    '<p><em>Проверьте что сервер запущен на http://127.0.0.1:8000</em></p>';
+            }
+        }
+
+        async function getEmployees(pageUrl = null) {
+            if (!accessToken) {
+                alert('⚠️ Сначала получите токен в разделе 1!');
+                return;
+            }
+
+            // Определяем URL для запроса
+            const url = pageUrl || '/api/employees/';
+            document.getElementById('api-result').innerHTML = '<p>⏳ Загружаем список сотрудников...</p>';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + accessToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    let html = '<h3 class="success">✅ Список сотрудников получен!</h3>';
+                    
+                    // Определяем текущую страницу
+                    let currentPage = 1;
+                    if (url.includes('page=')) {
+                        const match = url.match(/page=(\d+)/);
+                        currentPage = match ? parseInt(match[1]) : 1;
+                    } else if (data.next) {
+                        currentPage = 1;
+                    }
+                    
+                    const totalPages = Math.ceil(data.count / 10);
+                    
+                    html += `<p><strong>📊 Всего сотрудников в базе:</strong> ${data.count}</p>`;
+                    html += `<p><strong>📄 Страница:</strong> ${currentPage} из ${totalPages}</p>`;
+                    
+                    // Пагинация - верхняя часть
+                    html += generatePagination(data, currentPage, totalPages);
+                    
+                    // Список сотрудников
+                    if (data.results && data.results.length > 0) {
+                        html += '<h4>👥 Сотрудники на странице ' + currentPage + ':</h4>';
+                        data.results.forEach((employee, index) => {
+                            html += `
+                            <div class="employee-card">
+                                <strong>${employee.first_name} ${employee.last_name}</strong><br>
+                                💼 Должность: ${employee.position_display}<br>
+                                📅 Стаж: ${employee.experience_days} дней<br>
+                                🆔 Username: ${employee.username}<br>
+                                📧 Email: ${employee.email || 'Не указан'}<br>
+                                📅 Дата приема: ${new Date(employee.hire_date).toLocaleDateString()}
+                            </div>`;
+                        });
+                    } else {
+                        html += '<p>📭 На этой странице нет сотрудников</p>';
+                    }
+                    
+                    // Пагинация - нижняя часть
+                    html += generatePagination(data, currentPage, totalPages);
+                    
+                    document.getElementById('api-result').innerHTML = html;
+                } else {
+                    document.getElementById('api-result').innerHTML = 
+                        '<p class="error">❌ Ошибка API: ' + 
+                        (data.detail || `HTTP ${response.status}`) + '</p>';
+                }
+            } catch (error) {
+                document.getElementById('api-result').innerHTML = 
+                    '<p class="error">❌ Ошибка сети: ' + error + '</p>';
+            }
+        }
+
+        // Функция для генерации пагинации
+        function generatePagination(data, currentPage, totalPages) {
+            let html = '<div class="pagination">';
+            html += '<strong>🌐 Навигация по страницам:</strong><br>';
+            
+            // Кнопки Previous/Next
+            if (data.previous) {
+                html += `<button onclick="getEmployees('${data.previous}')">⬅️ Предыдущая</button> `;
+            }
+            
+            // Номера страниц
+            html += '<span style="margin: 0 10px;">';
+            
+            // Показываем первые 3 страницы, текущую и последние 3
+            const pagesToShow = [];
+            const maxVisible = 7;
+            
+            // Всегда показываем первую страницу
+            pagesToShow.push(1);
+            
+            // Показываем страницы вокруг текущей
+            const startPage = Math.max(2, currentPage - 2);
+            const endPage = Math.min(totalPages - 1, currentPage + 2);
+            
+            for (let i = startPage; i <= endPage; i++) {
+                if (!pagesToShow.includes(i) && pagesToShow.length < maxVisible - 2) {
+                    pagesToShow.push(i);
+                }
+            }
+            
+            // Всегда показываем последнюю страницу
+            if (totalPages > 1 && !pagesToShow.includes(totalPages)) {
+                pagesToShow.push(totalPages);
+            }
+            
+            // Сортируем и убираем дубликаты
+            const uniquePages = [...new Set(pagesToShow)].sort((a, b) => a - b);
+            
+            // Рендерим кнопки страниц
+            let prevPage = 0;
+            uniquePages.forEach(page => {
+                // Добавляем многоточие если есть пропуск
+                if (page - prevPage > 1) {
+                    html += `<span> ... </span>`;
+                }
+                
+                if (page === currentPage) {
+                    html += `<button style="background: #28a745;" disabled>${page}</button> `;
+                } else {
+                    html += `<button onclick="getEmployees('/api/employees/?page=${page}')">${page}</button> `;
+                }
+                prevPage = page;
+            });
+            
+            html += '</span>';
+            
+            // Кнопка Next
+            if (data.next) {
+                html += `<button onclick="getEmployees('${data.next}')">Следующая ➡️</button>`;
+            }
+            
+            html += '</div>';
+            return html;
+        }
+
+        async function getCurrentUser() {
+            if (!accessToken) {
+                alert('⚠️ Сначала получите токен в разделе 1!');
+                return;
+            }
+
+            document.getElementById('api-result').innerHTML = '<p>⏳ Получаем информацию о текущем пользователе...</p>';
+
+            try {
+                const response = await fetch('/api/user/current/', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + accessToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    let html = '<h3 class="success">✅ Информация о текущем пользователе:</h3>';
+                    html += `<p><strong>👤 Имя:</strong> ${data.first_name} ${data.last_name}</p>`;
+                    html += `<p><strong>🔑 Username:</strong> ${data.username}</p>`;
+                    html += `<p><strong>📧 Email:</strong> ${data.email || 'Не указан'}</p>`;
+                    html += `<p><strong>💼 Должность:</strong> ${data.position_display}</p>`;
+                    html += `<p><strong>📅 Стаж работы:</strong> ${data.experience_days} дней</p>`;
+                    html += `<p><strong>👑 Администратор:</strong> ${data.is_staff ? 'Да ✅' : 'Нет'}</p>`;
+                    html += `<p><strong>✅ Активен:</strong> ${data.is_active ? 'Да' : 'Нет'}</p>`;
+                    html += `<p><strong>📅 Дата регистрации:</strong> ${new Date(data.date_joined).toLocaleDateString()}</p>`;
+                    
+                    document.getElementById('api-result').innerHTML = html;
+                } else {
+                    document.getElementById('api-result').innerHTML = 
+                        '<p class="error">❌ Ошибка API: ' + 
+                        (data.detail || `HTTP ${response.status}`) + '</p>';
+                }
+            } catch (error) {
+                document.getElementById('api-result').innerHTML = 
+                    '<p class="error">❌ Ошибка сети: ' + error + '</p>';
+            }
+        }
+        
+        async function testFilter(filterType) {
+            if (!accessToken) {
+                alert('⚠️ Сначала получите токен!');
+                return;
+            }
+
+            let url = '/api/employees/?';
+            const value = document.getElementById(`filter-${filterType}`).value;
+            
+            if (!value) {
+                alert('⚠️ Введите значение для фильтра!');
+                return;
+            }
+
+            url += `${filterType}=${encodeURIComponent(value)}`;
+            
+            document.getElementById('api-result').innerHTML = '<p>⏳ Применяем фильтр...</p>';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + accessToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    let html = `<h3 class="success">✅ Результаты фильтрации (${filterType}: ${value})</h3>`;
+                    html += `<p><strong>📊 Найдено сотрудников:</strong> ${data.count}</p>`;
+                    
+                    if (data.results && data.results.length > 0) {
+                        data.results.forEach(employee => {
+                            html += `<div class="employee-card">
+                                <strong>${employee.first_name} ${employee.last_name}</strong><br>
+                                💼 ${employee.position_display} | 📅 ${employee.experience_days} дней<br>
+                                🆔 ${employee.username} | 📧 ${employee.email || 'Не указан'}
+                            </div>`;
+                        });
+                    } else {
+                        html += '<p>📭 По вашему запросу сотрудников не найдено</p>';
+                    }
+                    
+                    document.getElementById('api-result').innerHTML = html;
+                } else {
+                    document.getElementById('api-result').innerHTML = 
+                        '<p class="error">❌ Ошибка фильтрации: ' + data.detail + '</p>';
+                }
+            } catch (error) {
+                document.getElementById('api-result').innerHTML = 
+                    '<p class="error">❌ Ошибка сети: ' + error + '</p>';
+            }
+        }
+
+        function showAllEndpoints() {
+            const endpoints = [
+                {name: '📋 Список сотрудников', url: '/api/employees/', method: 'GET', access: 'Все'},
+                {name: '👤 Детали сотрудника', url: '/api/employees/1/', method: 'GET', access: 'Все'},
+                {name: '➕ Создать сотрудника', url: '/api/employees/create/', method: 'POST', access: 'Админы'},
+                {name: '✏️ Обновить сотрудника', url: '/api/employees/1/update/', method: 'PUT', access: 'Админы'},
+                {name: '🗑️ Удалить сотрудника', url: '/api/employees/1/delete/', method: 'DELETE', access: 'Админы'},
+                {name: '🔄 Переместить сотрудника', url: '/api/employees/move-workplace/', method: 'POST', access: 'Смотрители+'},
+                {name: '👤 Текущий пользователь', url: '/api/user/current/', method: 'GET', access: 'Все'},
+                {name: '🔑 Получить токен', url: '/api/token/', method: 'POST', access: 'Все'},
+                {name: '🔄 Обновить токен', url: '/api/token/refresh/', method: 'POST', access: 'Все'}
+            ];
+            
+            let html = '<h3>🌐 Все доступные API эндпоинты:</h3>';
+            endpoints.forEach(endpoint => {
+                html += `<div style="border: 1px solid #ddd; padding: 10px; margin: 5px 0;">
+                    <strong>${endpoint.name}</strong><br>
+                    <code>${endpoint.method} ${endpoint.url}</code><br>
+                    <span style="color: ${endpoint.access === 'Все' ? 'green' : 'orange'}">🔐 ${endpoint.access}</span>
+                    <button onclick="window.open('${endpoint.url}', '_blank')" style="float: right;">Открыть</button>
+                </div>`;
+            });
+            
+            document.getElementById('api-result').innerHTML = html;
+        }
+
+        async function testAllFilters() {
+            if (!accessToken) {
+                alert('⚠️ Сначала получите токен!');
+                return;
+            }
+
+            document.getElementById('api-result').innerHTML = '<p>🧪 Тестируем все фильтры...</p>';
+
+            const filters = [
+                { name: 'Разработчики', url: '/api/employees/?position=developer' },
+                { name: 'Тестировщики', url: '/api/employees/?position=tester' },
+                { name: 'Менеджеры', url: '/api/employees/?position=manager' },
+                { name: 'Стаж >30 дней', url: '/api/employees/?min_experience=30' },
+                { name: 'Стаж <100 дней', url: '/api/employees/?max_experience=100' }
+            ];
+
+            let results = '<h3>🧪 Результаты тестирования фильтров:</h3>';
+            
+            for (let filter of filters) {
+                try {
+                    const response = await fetch(filter.url, {
+                        headers: {
+                            'Authorization': 'Bearer ' + accessToken,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    const success = response.ok;
+                    
+                    results += `<p>${filter.name} - ${success ? '✅ ' + data.count + ' чел.' : '❌ Ошибка'}</p>`;
+                    
+                } catch (error) {
+                    results += `<p>${filter.name} - ❌ Ошибка: ${error}</p>`;
+                }
+            }
+            
+            document.getElementById('api-result').innerHTML = results;
+        }
+
+        async function testAllEndpoints() {
+            if (!accessToken) {
+                alert('⚠️ Сначала получите токен в разделе 1!');
+                return;
+            }
+
+            document.getElementById('api-result').innerHTML = '<p>🔍 Начинаем тестирование всех эндпоинтов...</p>';
+
+            let results = '<h3>🧪 Результаты тестирования API:</h3>';
+            let allTestsPassed = true;
+            
+            // Тест 1: Список сотрудников
+            try {
+                const response = await fetch('/api/employees/', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + accessToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const success = response.ok;
+                allTestsPassed = allTestsPassed && success;
+                results += `<p>📋 /api/employees/ - ${success ? '✅ Успех' : '❌ Ошибка ' + response.status}</p>`;
+            } catch (error) {
+                allTestsPassed = false;
+                results += `<p>📋 /api/employees/ - ❌ Ошибка: ${error}</p>`;
+            }
+
+            // Тест 2: Текущий пользователь
+            try {
+                const response = await fetch('/api/user/current/', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + accessToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const success = response.ok;
+                allTestsPassed = allTestsPassed && success;
+                results += `<p>👤 /api/user/current/ - ${success ? '✅ Успех' : '❌ Ошибка ' + response.status}</p>`;
+            } catch (error) {
+                allTestsPassed = false;
+                results += `<p>👤 /api/user/current/ - ❌ Ошибка: ${error}</p>`;
+            }
+
+            // Тест 3: JWT Refresh endpoint
+            try {
+                const response = await fetch('/api/token/refresh/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + accessToken
+                    },
+                    body: JSON.stringify({
+                        refresh: 'test'
+                    })
+                });
+                // Эндпоинт доступен даже если возвращает ошибку валидации
+                results += `<p>🔄 /api/token/refresh/ - ✅ Доступен (статус: ${response.status})</p>`;
+            } catch (error) {
+                results += `<p>🔄 /api/token/refresh/ - ❌ Ошибка: ${error}</p>`;
+            }
+
+            // Итого
+            if (allTestsPassed) {
+                results = '<h3 class="success">🎉 Все тесты пройдены успешно! API работает корректно.</h3>' + results;
+            } else {
+                results = '<h3 class="error">⚠️ Некоторые тесты не прошли. Проверьте настройки API.</h3>' + results;
+            }
+
+            document.getElementById('api-result').innerHTML = results;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # Django сервис
+  web:
+    build: .  # Собираем образ из Dockerfile в текущей директории
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      # Текущая директорию для разработки
+      - .:/app
+      # Отдельные тома для статических файлов и медиа
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    ports:
+      # Порт 8000 из контейнера на хост
+      - "8000:8000"
+    environment:
+      # Переменные окружения
+      - DEBUG=True
+      - POSTGRES_DB=office_db
+      - POSTGRES_USER=office_user
+      - POSTGRES_PASSWORD=office_pass
+    depends_on:
+      # Зависимость от сервиса базы данных
+      - db
+    networks:
+      - office_network
+
+  # Сервис базы данных PostgreSQL
+  db:
+    image: postgres:15  # Образ PostgreSQL 15
+    volumes:
+      # Постоянное хранилище для БД
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      # Переменные для настройки БД
+      - POSTGRES_DB=office_db
+      - POSTGRES_USER=office_user
+      - POSTGRES_PASSWORD=office_pass
+    ports:
+      # Пробрасываем порт для доступа к БД с хоста
+      - "5432:5432"
+    networks:
+      - office_network
+
+# Определяем тома для постоянного хранения данных
+volumes:
+  postgres_data:  # PostgreSQL
+  static_volume:  # Статические файлы Django
+  media_volume:   # Загружаемые файлы
+
+# Создаем сеть для связи между сервисами
+networks:
+  office_network:
+    driver: bridge
+    

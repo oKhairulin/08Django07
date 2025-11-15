@@ -1,0 +1,12 @@
+{% extends "rest_framework/base.html" %}
+
+{% block userlinks %}
+    {% if user.is_authenticated %}
+        <li><span style="color: white; padding: 15px; display: inline-block;">
+            👤 {{ user.get_full_name|default:user.username }}
+        </span></li>
+        <li><a href="/logout/?next=/login/">Log out</a></li>
+    {% else %}
+        <li><a href="/login/?next={{ request.path }}">Log in</a></li>
+    {% endif %}
+{% endblock %}
